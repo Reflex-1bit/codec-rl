@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.log
+.DS_Store
+runs/
+checkpoints/
+data/raw/
+*.pdf
+!logbook/logbook.pdf

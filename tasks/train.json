@@ -1,0 +1,254 @@
+[
+ {
+  "task_id": "train-text-d0-1000001",
+  "split": "train",
+  "family": "text",
+  "seed": 1000001,
+  "size": 65536,
+  "difficulty": 0,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-text-d1-1000002",
+  "split": "train",
+  "family": "text",
+  "seed": 1000002,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-text-d2-1000003",
+  "split": "train",
+  "family": "text",
+  "seed": 1000003,
+  "size": 65536,
+  "difficulty": 2,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-text-d3-1000004",
+  "split": "train",
+  "family": "text",
+  "seed": 1000004,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-logs-d0-1000005",
+  "split": "train",
+  "family": "logs",
+  "seed": 1000005,
+  "size": 65536,
+  "difficulty": 0,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-logs-d1-1000006",
+  "split": "train",
+  "family": "logs",
+  "seed": 1000006,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-logs-d2-1000007",
+  "split": "train",
+  "family": "logs",
+  "seed": 1000007,
+  "size": 65536,
+  "difficulty": 2,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-logs-d3-1000008",
+  "split": "train",
+  "family": "logs",
+  "seed": 1000008,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-json-d0-1000009",
+  "split": "train",
+  "family": "json",
+  "seed": 1000009,
+  "size": 65536,
+  "difficulty": 0,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-json-d1-1000010",
+  "split": "train",
+  "family": "json",
+  "seed": 1000010,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-json-d2-1000011",
+  "split": "train",
+  "family": "json",
+  "seed": 1000011,
+  "size": 65536,
+  "difficulty": 2,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-json-d3-1000012",
+  "split": "train",
+  "family": "json",
+  "seed": 1000012,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-csv-d0-1000013",
+  "split": "train",
+  "family": "csv",
+  "seed": 1000013,
+  "size": 65536,
+  "difficulty": 0,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-csv-d1-1000014",
+  "split": "train",
+  "family": "csv",
+  "seed": 1000014,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-csv-d2-1000015",
+  "split": "train",
+  "family": "csv",
+  "seed": 1000015,
+  "size": 65536,
+  "difficulty": 2,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-csv-d3-1000016",
+  "split": "train",
+  "family": "csv",
+  "seed": 1000016,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-dna-d0-1000017",
+  "split": "train",
+  "family": "dna",
+  "seed": 1000017,
+  "size": 65536,
+  "difficulty": 0,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-dna-d1-1000018",
+  "split": "train",
+  "family": "dna",
+  "seed": 1000018,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-dna-d2-1000019",
+  "split": "train",
+  "family": "dna",
+  "seed": 1000019,
+  "size": 65536,
+  "difficulty": 2,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-dna-d3-1000020",
+  "split": "train",
+  "family": "dna",
+  "seed": 1000020,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-fastq-d0-1000021",
+  "split": "train",
+  "family": "fastq",
+  "seed": 1000021,
+  "size": 65536,
+  "difficulty": 0,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-fastq-d1-1000022",
+  "split": "train",
+  "family": "fastq",
+  "seed": 1000022,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-fastq-d2-1000023",
+  "split": "train",
+  "family": "fastq",
+  "seed": 1000023,
+  "size": 65536,
+  "difficulty": 2,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-fastq-d3-1000024",
+  "split": "train",
+  "family": "fastq",
+  "seed": 1000024,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-binary-d0-1000025",
+  "split": "train",
+  "family": "binary",
+  "seed": 1000025,
+  "size": 65536,
+  "difficulty": 0,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-binary-d1-1000026",
+  "split": "train",
+  "family": "binary",
+  "seed": 1000026,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-binary-d2-1000027",
+  "split": "train",
+  "family": "binary",
+  "seed": 1000027,
+  "size": 65536,
+  "difficulty": 2,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "train-binary-d3-1000028",
+  "split": "train",
+  "family": "binary",
+  "seed": 1000028,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ }
+]

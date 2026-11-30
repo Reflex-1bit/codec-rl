@@ -1,0 +1,128 @@
+[
+ {
+  "task_id": "eval-text-d1-500001",
+  "split": "eval",
+  "family": "text",
+  "seed": 500001,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-text-d3-500002",
+  "split": "eval",
+  "family": "text",
+  "seed": 500002,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-logs-d1-500003",
+  "split": "eval",
+  "family": "logs",
+  "seed": 500003,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-logs-d3-500004",
+  "split": "eval",
+  "family": "logs",
+  "seed": 500004,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-json-d1-500005",
+  "split": "eval",
+  "family": "json",
+  "seed": 500005,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-json-d3-500006",
+  "split": "eval",
+  "family": "json",
+  "seed": 500006,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-csv-d1-500007",
+  "split": "eval",
+  "family": "csv",
+  "seed": 500007,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-csv-d3-500008",
+  "split": "eval",
+  "family": "csv",
+  "seed": 500008,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-dna-d1-500009",
+  "split": "eval",
+  "family": "dna",
+  "seed": 500009,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-dna-d3-500010",
+  "split": "eval",
+  "family": "dna",
+  "seed": 500010,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-fastq-d1-500011",
+  "split": "eval",
+  "family": "fastq",
+  "seed": 500011,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-fastq-d3-500012",
+  "split": "eval",
+  "family": "fastq",
+  "seed": 500012,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-binary-d1-500013",
+  "split": "eval",
+  "family": "binary",
+  "seed": 500013,
+  "size": 65536,
+  "difficulty": 1,
+  "n_hidden": 2
+ },
+ {
+  "task_id": "eval-binary-d3-500014",
+  "split": "eval",
+  "family": "binary",
+  "seed": 500014,
+  "size": 65536,
+  "difficulty": 3,
+  "n_hidden": 2
+ }
+]

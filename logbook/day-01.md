@@ -56,3 +56,14 @@ None yet.
 - Failure mix on the 88 zero-reward rollouts: 38 crashes, 27 missing files (no parsable code before the token cap), 10 round-trip mismatches, 4 client exceptions, 1 timeout, 8 other. So ~75% of zeros are format/reliability failures, not weak compression ideas.
 - Estimated sampling cost $0.69 for 793k tokens (418k in, 375k out); verify against balance.
 - Reading: huge headroom, but sparse signal. First RL gain is likely reliability (valid files, no crashes) toward ~0.4; beating lzma needs real structure-aware modelling and is the actual research question. Report these two effects separately.
+
+## Reliability pass (baseline v1 -> v3, Qwen3.6-35B-A3B, 14 eval tasks x 7 rollouts, 2 turns)
+| Version | Change | Mean reward | Nonzero | Beats lzma (>0.46) | Tasks with spread | Est. cost |
+|---|---|---|---|---|---|---|
+| v1 | starter-lzma prompt | 0.039 | 10.2% | 0% | 4/14 | $0.69 |
+| v2 | forced reply prefix, lenient parser (accepts truncated last block), specific feedback | 0.033 | 9.2% | 1% | 4/14 | $0.69 |
+| v3 | v2 + "no comments, <40 lines per file" | 0.050 | 12.2% | 5.1% | 7/14 | $0.48 |
+
+Finding: the model reasons inside code comments and hits the 3000-token cap before finishing decompress.py. Forbidding comments halved output tokens
+and raised spread. Still 88% zeros: compress timeouts (pure-Python loops, 9), round-trip mismatches (8), missing files (11).
+Next: GRPO needs spread, so the remaining zeros are the first thing RL should fix; consider easier curriculum tasks.

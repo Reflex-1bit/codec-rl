@@ -42,7 +42,8 @@ def one(job):
         row = {"task": spec.task_id, "family": spec.family, "difficulty": spec.difficulty, "rollout": r,
                "reward": round(g.reward, 4), "visible": round(roll.best_visible, 4), "turns": roll.turns,
                "tokens_in": roll.tokens_in, "tokens_out": roll.tokens_out,
-               "error": (g.error or "; ".join(f.error for f in g.files if f.error))[:140]}
+               "error": (g.error or "; ".join(f.error for f in g.files if f.error))[:140],
+               "transcript": roll.transcript}
     except Exception as e:  # keep the batch going; record the failure
         row = {"task": spec.task_id, "family": spec.family, "difficulty": spec.difficulty, "rollout": r,
                "reward": 0.0, "visible": 0.0, "turns": 0, "tokens_in": 0, "tokens_out": 0,

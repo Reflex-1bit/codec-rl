@@ -34,3 +34,18 @@ def test_agent_recovers_after_bad_first_turn(tmp_path):
 def test_agent_with_no_valid_files_scores_zero(tmp_path):
     roll = run_agent(FakeBackend([BAD]), SPEC, tmp_path / "r", max_turns=2)
     assert grade(SPEC, roll.final_dir).reward == 0.0
+
+
+def test_parse_accepts_truncated_final_block():
+    cut = "```python\n# FILE: compress.py\nimport sys\n```\n```python\n# FILE: decompress.py\nimport sys\nprint(1"
+    assert set(parse_files(cut)) == {"compress.py", "decompress.py"}
+
+
+def test_parse_rejects_empty_body():
+    assert parse_files("```python\n# FILE: compress.py\n```") == {}
+
+
+def test_missing_feedback_names_the_file():
+    from codecrl.agent import missing_feedback
+    assert "decompress.py" in missing_feedback({"compress.py": "x"})
+    assert "compress.py and decompress.py" in missing_feedback({})

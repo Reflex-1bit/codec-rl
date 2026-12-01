@@ -42,7 +42,7 @@ import sys, lzma
 open(sys.argv[2], 'wb').write(lzma.decompress(open(sys.argv[1], 'rb').read()))
 ```
 A broken round trip scores 0, so a safe small improvement beats a risky rewrite.
-Do NOT explain or analyse. Keep the code short and simple. Your whole reply must be only the two fenced code blocks (replies are cut off after about 3000 tokens, so anything after that is lost).
+Do NOT explain or analyse, and write NO comments and no planning inside the code: thinking in comments uses up the reply budget and the reply gets cut off (about 3000 tokens), which scores 0. Each file must be under 40 lines. Your whole reply must be only the two fenced code blocks.
 Reply with exactly two fenced code blocks. The first line inside each block must be a comment naming the file:
 ```python
 # FILE: compress.py
@@ -54,16 +54,30 @@ Reply with exactly two fenced code blocks. The first line inside each block must
 ```
 You get test feedback on the sample after each attempt and may revise."""
 
-_BLOCK = re.compile(r"```(?:python|py)?\s*\n(.*?)```", re.S)
+# The model's reply is forced to start with this text (assistant-turn prefill) so it cannot
+# open with analysis and run out of tokens before writing any code.
+PREFILL = "```python\n# FILE: compress.py\n"
+
+# closed fenced block, or a final block cut off by the token limit (no closing fence)
+_BLOCK = re.compile(r"```(?:python|py)?[ \t]*\n(.*?)(?:```|\Z)", re.S)
+_HEADER = re.compile(r"\s*#\s*FILE:\s*`?(compress\.py|decompress\.py)`?[ \t]*\n")
 
 
 def parse_files(text: str) -> dict[str, str]:
     files = {}
     for body in _BLOCK.findall(text):
-        m = re.match(r"\s*#\s*FILE:\s*(compress\.py|decompress\.py)\s*\n", body)
-        if m:
+        m = _HEADER.match(body)
+        if m and body[m.end():].strip():
             files[m.group(1)] = body[m.end():]
     return files
+
+
+def missing_feedback(files: dict[str, str]) -> str:
+    need = [n for n in ("compress.py", "decompress.py") if n not in files]
+    return ("Missing %s. Reply with ONLY two fenced blocks, no analysis: the first starts with "
+            "'# FILE: compress.py', the second with '# FILE: decompress.py'. Your last reply was probably cut off by "
+            "the length limit: write NO comments, under 40 lines per file, or just resend the starting point."
+            % " and ".join(need))
 
 
 def describe_sample(data: bytes) -> str:
@@ -101,7 +115,7 @@ def run_agent(backend, spec: TaskSpec, out_dir: Path, max_turns: int = 3, timeou
         roll.transcript.append(text)
         files = parse_files(text)
         if set(files) != {"compress.py", "decompress.py"}:
-            feedback = "Could not find both files. Reply with two fenced blocks starting with '# FILE: compress.py' and '# FILE: decompress.py'."
+            feedback = missing_feedback(files)
         else:
             cand = out_dir / ("turn%d" % turn)
             if cand.exists():
@@ -164,8 +178,9 @@ class TinkerBackend:
                                                 enable_thinking=False)
         except TypeError:
             text = self.tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        text += PREFILL
         ids = self.tok.encode(text, add_special_tokens=False)
         prompt = self._t.ModelInput.from_ints(ids)
         resp = self.client.sample(prompt=prompt, num_samples=1, sampling_params=self.params).result()
         toks = list(resp.sequences[0].tokens)
-        return self.tok.decode(toks), len(ids), len(toks)
+        return PREFILL + self.tok.decode(toks), len(ids), len(toks)

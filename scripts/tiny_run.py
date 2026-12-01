@@ -13,7 +13,8 @@ from codecrl.agent import TinkerBackend, run_agent  # noqa: E402
 from codecrl.grader import grade  # noqa: E402
 from codecrl.tasks import load_manifest  # noqa: E402
 
-model, n_tasks, n_roll = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+model, n_tasks, n_roll =sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 specs = load_manifest(Path(__file__).resolve().parent.parent / "tasks" / "eval.json")
 # spread across families: take every k-th task
 step = max(1, len(specs) // n_tasks)
@@ -27,6 +28,9 @@ with tempfile.TemporaryDirectory(prefix="codecrl-tiny-") as tmp:
             g = grade(spec, roll.final_dir)
             rows.append({"task": spec.task_id, "reward": round(g.reward, 4), "visible": round(roll.best_visible, 4),
                          "turns": roll.turns, "tokens_in": roll.tokens_in, "tokens_out": roll.tokens_out,
-                         "error": g.error or "; ".join(f.error for f in g.files if f.error)[:120]})
+                         "error": (g.error or "; ".join(f.error for f in g.files if f.error))[:120]})
             print(json.dumps(rows[-1]), flush=True)
+            tdir = Path(__file__).resolve().parent.parent / "runs" / model.replace("/", "_")
+            tdir.mkdir(parents=True, exist_ok=True)
+            (tdir / ("%s-r%d.txt" % (spec.task_id, r))).write_text("\n\n=====\n\n".join(roll.transcript), encoding="utf-8")
 print("TOTAL tokens_in=%d tokens_out=%d" % (sum(x["tokens_in"] for x in rows), sum(x["tokens_out"] for x in rows)))

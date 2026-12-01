@@ -38,3 +38,10 @@ None yet.
 - Built `codecrl/agent.py`: the model writes compress.py/decompress.py, gets test feedback on the visible sample, revises for up to N turns; final files graded on hidden data. Backends: FakeBackend (tests) and TinkerBackend (sampling API). 15 tests pass.
 - First tiny run, Qwen3.5-4B, 2 eval tasks x 1 rollout x 2 turns: both scored 0.0 (one never produced valid files within 3000 tokens/turn, one crashed in decompress). 17.2k tokens total (7.5k in, 9.7k out). Prices not yet known, so cost per rollout is unmeasured.
 - Takeaway: 4B baseline is near zero, which is plenty of headroom but may give no reward spread for GRPO. Next: try 9B / 35B-A3B for a few rollouts, check prices, and fix prompt/format failures that are not about compression skill.
+
+## Update: baseline probing (3 eval tasks x 2 rollouts, 2 turns, 3000 max tokens/turn)
+- From-scratch prompt: all models scored 0 (4B/9B ramble past the token cap; 35B writes buggy code).
+- Changed the prompt: give a working lzma starter (~0.45), tell the model to improve it, no explanations.
+- With starter: Qwen3.5-4B 1/6 rollouts nonzero (0.44); Qwen3.6-35B-A3B 2/6 nonzero (0.28, 0.38, both below the lzma floor); 9B run timed out after 1 rollout. Most failures are crashes or round-trip mismatches, not weak compression.
+- Reading: there is a mix of 0 and positive rewards (the spread GRPO needs) and large headroom (reference lzma 0.46, no model above it yet). Token use ~45k per 6 rollouts per model; Tinker prices still needed to convert to dollars.
+- Windows note: set PYTHONIOENCODING=utf-8 when running scripts that print model output.

@@ -29,6 +29,20 @@ Task: write TWO files, compress.py and decompress.py, for data of the same kind 
 - Ideas: exploit the structure you see (fields, repeats, numeric deltas, small alphabets), then pass the
   result through lzma/zlib. Beating lzma needs structure-aware modelling, not just calling lzma.
 
+A WORKING starting point (scores about 0.45) is below. Improve on it: keep it correct, change it step by step, e.g. transform the data into a more compressible form (split fields, delta-encode numbers, pack symbols) before lzma, and undo the transform in decompress.py.
+```python
+# FILE: compress.py
+import sys, lzma
+d = open(sys.argv[1], 'rb').read()
+open(sys.argv[2], 'wb').write(lzma.compress(d, preset=9 | lzma.PRESET_EXTREME))
+```
+```python
+# FILE: decompress.py
+import sys, lzma
+open(sys.argv[2], 'wb').write(lzma.decompress(open(sys.argv[1], 'rb').read()))
+```
+A broken round trip scores 0, so a safe small improvement beats a risky rewrite.
+Do NOT explain or analyse. Keep the code short and simple. Your whole reply must be only the two fenced code blocks (replies are cut off after about 3000 tokens, so anything after that is lost).
 Reply with exactly two fenced code blocks. The first line inside each block must be a comment naming the file:
 ```python
 # FILE: compress.py

@@ -32,3 +32,9 @@ None yet.
 - 12 tests pass, including exploit attempts (side-channel file, padded decoder, network access, timeout).
 - Reference results on the 14 eval tasks (1 rollout, deterministic agents): identity 0.00, zlib 0.38, lzma 0.46. These agents have no variance, so the spread statistic only becomes meaningful with an LLM agent.
 - Note: the runner shim is not a security boundary. Real evaluation needs the Harbor container with no network.
+
+## Update: Tinker working, first real-model run
+- Billing unblocked after adding a $27 prepaid balance (logged in docs/spend.md). Tinker lists Qwen3.5-4B/9B, Qwen3.6-35B-A3B, Inkling-2-Mini/Small, gpt-oss and others.
+- Built `codecrl/agent.py`: the model writes compress.py/decompress.py, gets test feedback on the visible sample, revises for up to N turns; final files graded on hidden data. Backends: FakeBackend (tests) and TinkerBackend (sampling API). 15 tests pass.
+- First tiny run, Qwen3.5-4B, 2 eval tasks x 1 rollout x 2 turns: both scored 0.0 (one never produced valid files within 3000 tokens/turn, one crashed in decompress). 17.2k tokens total (7.5k in, 9.7k out). Prices not yet known, so cost per rollout is unmeasured.
+- Takeaway: 4B baseline is near zero, which is plenty of headroom but may give no reward spread for GRPO. Next: try 9B / 35B-A3B for a few rollouts, check prices, and fix prompt/format failures that are not about compression skill.

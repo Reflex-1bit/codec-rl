@@ -45,3 +45,8 @@ None yet.
 - With starter: Qwen3.5-4B 1/6 rollouts nonzero (0.44); Qwen3.6-35B-A3B 2/6 nonzero (0.28, 0.38, both below the lzma floor); 9B run timed out after 1 rollout. Most failures are crashes or round-trip mismatches, not weak compression.
 - Reading: there is a mix of 0 and positive rewards (the spread GRPO needs) and large headroom (reference lzma 0.46, no model above it yet). Token use ~45k per 6 rollouts per model; Tinker prices still needed to convert to dollars.
 - Windows note: set PYTHONIOENCODING=utf-8 when running scripts that print model output.
+
+## Update: pricing
+- Pulled Tinker's price table into docs/pricing.md (page dated 2026-10-19, verify against balance). Probe spend so far: $0.13 for ~190k tokens.
+- Inkling 2 Mini has a free tier (`thinkingmachines/Inkling-2-Mini:peft:65536:free`): 64K context, rate limited, needs positive balance. If usable it makes the baseline and possibly training free.
+- Thinking Machines models do not expose a tokenizer through the SDK; the SDK points to the `tml-renderers` package for prompt formatting. Not yet installed.

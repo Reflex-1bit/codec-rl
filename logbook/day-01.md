@@ -50,3 +50,9 @@ None yet.
 - Pulled Tinker's price table into docs/pricing.md (page dated 2026-10-19, verify against balance). Probe spend so far: $0.13 for ~190k tokens.
 - Inkling 2 Mini has a free tier (`thinkingmachines/Inkling-2-Mini:peft:65536:free`): 64K context, rate limited, needs positive balance. If usable it makes the baseline and possibly training free.
 - Thinking Machines models do not expose a tokenizer through the SDK; the SDK points to the `tml-renderers` package for prompt formatting. Not yet installed.
+
+## Update: 98-rollout baseline, Qwen3.6-35B-A3B (14 eval tasks x 7 rollouts, 2 turns, starter-lzma prompt)
+- Mean reward 0.0385; 10.2% of rollouts nonzero; 0% beat the lzma reference (0.46); best 0.433. Only 4/14 tasks showed any spread (text and binary families); logs/json/csv/dna/fastq were 0 in every rollout.
+- Failure mix on the 88 zero-reward rollouts: 38 crashes, 27 missing files (no parsable code before the token cap), 10 round-trip mismatches, 4 client exceptions, 1 timeout, 8 other. So ~75% of zeros are format/reliability failures, not weak compression ideas.
+- Estimated sampling cost $0.69 for 793k tokens (418k in, 375k out); verify against balance.
+- Reading: huge headroom, but sparse signal. First RL gain is likely reliability (valid files, no crashes) toward ~0.4; beating lzma needs real structure-aware modelling and is the actual research question. Report these two effects separately.

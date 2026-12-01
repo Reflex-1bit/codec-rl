@@ -108,7 +108,7 @@ def run_agent(backend, spec: TaskSpec, out_dir: Path, max_turns: int = 3, timeou
                 shutil.rmtree(cand)
             cand.mkdir(parents=True)
             for name, body in files.items():
-                (cand / name).write_text(body)
+                (cand / name).write_text(body, encoding="utf-8")
             r = grade_file(cand, vis, timeout)
             score = r.reward
             if best is None or score > best[0]:

@@ -146,3 +146,11 @@ csv 0.497/0.497 (still plain; the v2 delta expert, worth ~0.70-0.75, is not in t
 First statistically significant gain over the best standard codec. It is distillation of my expert library followed by RL; the transform code comes from SFT, RL removed the bugs (family balance + lower LR fixed the text/json collapse of stage 6).
 Training dynamics: raw score dipped in steps 7-8 (0.46) and spiked on csv/binary tasks (0.86 at step 12); valid output stayed >=0.88.
 Next: SFT v2 with the delta-coding csv and binary experts (dataset rebuilt, 105 examples, csv +0.23 / binary +0.42 mean gain vs reference), then balanced GRPO. Ceiling 0.5855.
+
+## Pushed stage 7 and SFT v2 (delta-coding csv and binary experts) - held-out result
+Pushed to GitHub (429f5e0..f5a91c3). SFT v2: 105 validated examples, 3 epochs, lr 5e-5, batch 8, from stage-7 weights; train NLL ~0.002.
+Held-out (14 x 8): sft2 = 0.4582 [0.4229, 0.4888], 88% valid. vs reference -0.034 [-0.068, -0.005]; vs stage 7 -0.054 [-0.086, -0.026]; vs expert ceiling (0.5855) -0.127.
+Same shape as SFT v1: the model reproduces the long expert programs with bugs (binary-d1 4/8 valid, csv-d3 7/8, logs-d1 5/8, fastq-d3 7/8),
+but when it copies correctly it matches the expert exactly: binary-d1 best attempt 1.0000 (expert 1.0), binary-d3 0.718 (expert 0.718); dna 0.539/0.538 (expert 0.566/0.544).
+csv delta expert (0.70-0.75) was NOT reproduced in any attempt (csv max 0.497): it is the longest program (~40 lines), so it is the hardest to memorise from ~16 examples.
+Next: balanced GRPO from sft2 so RL removes the bugs; needs checkpoint cleanup first (Tinker free tier is limited to 20 checkpoints; 20 are stored).

@@ -58,3 +58,18 @@ The amplified reward works: the policy went from copying the starter to beating 
 NOT yet shown on held-out tasks. No checkpoint was saved (save_every was 0), so the run must be repeated. Fixed: save_every=5.
 Spend lesson: my token-based estimates (~$17) undercounted; the whole $27 is gone. Real cost per 20-step 2-turn run is likely $5-8.
 Blocked on a Tinker top-up.
+
+## Stage 3 (re-run): amplified reward, warm start from stage 2, 20 steps - COMPLETED, held-out evaluated
+Training (8 groups x 8): fraction beating own starter 2% (step 0) -> 50-75% (steps 12-19); raw score 0.44 -> ~0.495; 100% valid.
+Held-out (14 eval tasks x 8 rollouts, 2 turns, 2000 max tokens), task-level bootstrap 95% CIs:
+| Policy | Mean reward |
+|---|---|
+| Base Qwen3.6-35B-A3B | 0.069 [0.025, 0.125] |
+| Starter-copy (no model, prompt solution) | 0.4621 |
+| Stage 2 (reliability only) | 0.4596 [0.4315, 0.4841] |
+| Stage 3 | 0.4962 [0.4949, 0.4975] |
+Stage 3 vs base: +0.427 [0.375, 0.471], 14/14 tasks improved. vs starter-copy: +0.034 [0.0135, 0.0565] (+7.4% relative), 14/14 tasks not worse, 56/112 rollouts beat their starter. vs stage 2: +0.037 [0.013, 0.065].
+Per task: gains are on text (+0.12), logs (+0.07), json (+0.01 / +0.06), fastq (+0.015). csv, dna, binary: ~0 gain (starter already ~0.497-0.499).
+Interpretation (be honest in the report): stage 3 scores ~0.495-0.50 on EVERY task. The score cap for matching the reference (best of zlib/bz2/lzma) is 0.5.
+The model learned to pick the best stdlib codec per data type (e.g. bz2 for text), which closes the gap to the reference but does not exceed it.
+Beating the reference (>0.5, structure-aware transforms, which hand-written tests show are worth 5-26%) has NOT been achieved yet.

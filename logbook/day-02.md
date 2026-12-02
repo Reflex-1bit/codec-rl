@@ -119,3 +119,11 @@ Per task: where it writes the expert code correctly it beats the reference (bina
 but csv fails (4/8 valid, 0.25 on both csv tasks) and logs-d1 (6/8): the model improvises its own, buggy variant of the csv column-transpose code instead of copying the template, so compress.py crashes or the round trip fails.
 Net: transforms ARE being used and do pay off when correct, but 15 RL steps did not remove the bugs; the held-out mean is still below the reference. Not yet a claimable gain over the reference.
 Options: (a) 20+ more GRPO steps from stage 5 (more steps on csv/logs/dna/binary only), (b) a larger and more diverse SFT set (more csv/logs examples), (c) stop and write up: base 0.069 -> 0.496 (reliability), with the expert-distillation attempt as the negative-result deep dive.
+
+## Stage 6: 20 more GRPO steps from stage 5 (same reward) - held-out result
+Held-out (14 x 8): 0.4283 [0.3516, 0.4918], 87% valid; vs reference 0.4920: -0.064 [-0.139, +0.001]; vs stage 5: -0.025 (not significant). 45/112 attempts beat the reference by >0.01 (up from 28).
+Per task: csv fixed (8/8 valid, 0.493/0.507), dna 0.566/0.538 (matches/exceeds expert), binary-d3 0.585 (= expert), logs-d1 0.488 -- but text (6/8, 7/8 valid) and json (3/8, 2/8) BROKE (json 0.18/0.11).
+Training reward dipped hard in steps 2-11 (raw 0.18-0.39, valid 34-78%) before recovering to ~0.45; batches of 8 random tasks had few text/json tasks so the policy over-applied
+column/packing transforms to families they do not suit (negative transfer), and the clipped -2 penalties made updates large.
+Fix prepared (not yet run): family-balanced batches (every batch has one task from each family) in CompressionDataset; consider lr 1e-5 and scale 10.
+Checkpoint storage is again near the free limit (10 checkpoint pairs); needs cleanup before another run.

@@ -102,16 +102,30 @@ class CompressionGroupBuilder(EnvGroupBuilder):
 
 
 class CompressionDataset(RLDataset):
+    """Family-balanced batches: every batch holds one task from each family (cycling through that family's
+    tasks), plus extra tasks from rotating families if groups_per_batch is larger than the number of families.
+    Prevents a batch from containing only csv/dna tasks and pushing the policy to over-apply those transforms."""
+
     def __init__(self, builders: list[CompressionGroupBuilder], groups_per_batch: int, seed: int = 0):
-        self.builders, self.k = builders, groups_per_batch
-        random.Random(seed).shuffle(self.builders)
+        self.k = groups_per_batch
+        self.by_fam: dict[str, list] = {}
+        for bld in builders:
+            self.by_fam.setdefault(bld.spec.family, []).append(bld)
+        rng = random.Random(seed)
+        for lst in self.by_fam.values():
+            rng.shuffle(lst)
+        self.fams = sorted(self.by_fam)
 
     def get_batch(self, index: int):
-        n = len(self.builders)
-        return [self.builders[(index * self.k + j) % n] for j in range(self.k)]
+        out = []
+        for j in range(self.k):
+            fam = self.fams[(index + j) % len(self.fams)]
+            lst = self.by_fam[fam]
+            out.append(lst[(index + j // len(self.fams)) % len(lst)])
+        return out
 
     def __len__(self) -> int:
-        return max(1, len(self.builders) // self.k)
+        return max(len(v) for v in self.by_fam.values())
 
 
 @chz.chz

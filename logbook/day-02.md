@@ -16,3 +16,19 @@
 | 15-19 | 0.289 | 64% | 44% | ~490 |
 Reward rose from 0.077 (step 0) to 0.34 (step 19). Caveats: this is TRAIN-task reward, not held-out; replies got much shorter (1151 -> 311 tokens),
 so the model may be converging on the lzma starter (~0.45) instead of real structure-aware compression. Next: evaluate the final checkpoint on the 14 held-out eval tasks and read its code.
+
+## Held-out evaluation of pilot 1 (14 eval tasks x 8 rollouts, single turn, 2500 max tokens)
+| Policy | Mean reward (task-level) | 95% bootstrap CI over tasks | Nonzero | Above 0.46 |
+|---|---|---|---|---|
+| Base Qwen3.6-35B-A3B | 0.016 | [0.000, 0.040] | 4.5% | 0% |
+| After 20 GRPO steps | 0.372 | [0.332, 0.408] | 82% | 45.5% |
+| Just copying the starter from the prompt (no model) | 0.462 | n/a (deterministic) | 100% | |
+
+Important finding: the trained model is far better than the base model, but that gain is reliability only. A policy that simply copies the lzma
+starter in the prompt scores 0.462, which is HIGHER than the trained model, and 0 of 112 trained replies beat the starter on their task
+(36 of 112 are exactly the starter). On dna the trained model (0.25) is well below the starter (0.50), so it still breaks things it tries to improve.
+The "base vs trained" gain is real but not the capability we want to claim; the honest target is beating the starter (structure-aware compression).
+
+Environment-design problem: the prompt gives away a solution that already scores ~0.46, and a single-turn episode punishes any failed experiment with 0,
+so GRPO's best move is copy-the-starter. Fix under consideration: multi-turn episodes where the model tests ideas on the visible sample and the final submission is the
+best visible attempt (floor ~0.46, upside for real improvements), and/or reward relative to the starter.

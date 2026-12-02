@@ -162,13 +162,15 @@ class FakeBackend:
 
 
 class TinkerBackend:
-    def __init__(self, base_model: str, max_tokens: int = 3000, temperature: float = 1.0):
+    def __init__(self, base_model: str, max_tokens: int = 3000, temperature: float = 1.0, model_path: str | None = None):
         from .env import load_env
         load_env()
         import tinker
         self.name = base_model
         self._t = tinker
-        self.client = tinker.ServiceClient().create_sampling_client(base_model=base_model)
+        svc = tinker.ServiceClient()
+        self.client = (svc.create_sampling_client(model_path=model_path, base_model=base_model) if model_path
+                       else svc.create_sampling_client(base_model=base_model))
         self.tok = self.client.get_tokenizer()
         self.params = tinker.SamplingParams(max_tokens=max_tokens, temperature=temperature)
 

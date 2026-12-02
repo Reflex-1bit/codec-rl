@@ -16,9 +16,9 @@ import tinker
 from tinker_cookbook.rl.types import Env, EnvGroupBuilder, RLDataset, RLDatasetBuilder, StepResult
 from tinker_cookbook.tokenizer_utils import get_tokenizer
 
-from .agent import PREFILL, SYSTEM, describe_sample, parse_files
+from .agent import PREFILL, SYSTEM, describe_sample, missing_feedback, parse_files, visible_feedback
 from .env import load_env
-from .grader import grade
+from .grader import grade, grade_file
 from .tasks import TaskSpec, load_manifest, visible_bytes
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,37 +26,59 @@ _EMPTY = tinker.ModelInput.from_ints([])
 
 
 class CompressionEnv(Env):
-    def __init__(self, spec: TaskSpec, model_name: str):
-        self.spec, self.model_name = spec, model_name
+    """Up to `max_turns` replies. After each, the model sees its score on the VISIBLE sample.
+    The final reward is the hidden-file grade of the best-visible submission (floor = whatever
+    the model first submitted correctly, so a failed experiment no longer costs everything)."""
+
+    def __init__(self, spec: TaskSpec, model_name: str, max_turns: int = 2):
+        self.spec, self.model_name, self.max_turns = spec, model_name, max_turns
+        self.vis = visible_bytes(spec)
+        self.msgs = [{"role": "system", "content": SYSTEM},
+                     {"role": "user", "content": describe_sample(self.vis)}]
+        self.turn, self.best, self.n_tok = 0, None, 0  # best = (visible_score, files)
 
     def _tok(self):
         return get_tokenizer(self.model_name)
 
-    async def initial_observation(self):
+    def _obs(self):
         tok = self._tok()
-        msgs = [{"role": "system", "content": SYSTEM},
-                {"role": "user", "content": describe_sample(visible_bytes(self.spec))}]
-        text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True,
+        text = tok.apply_chat_template(self.msgs, tokenize=False, add_generation_prompt=True,
                                        enable_thinking=False) + PREFILL
-        ids = tok.encode(text, add_special_tokens=False)
-        return tinker.ModelInput.from_ints(ids), [tok.eos_token_id]
+        return tinker.ModelInput.from_ints(tok.encode(text, add_special_tokens=False))
+
+    async def initial_observation(self):
+        return self._obs(), [self._tok().eos_token_id]
 
     async def step(self, action, *, extra=None):
         tok = self._tok()
         text = PREFILL + tok.decode(action)
+        self.n_tok += len(action)
         files = parse_files(text)
-        reward, ok = 0.0, 0
-        if set(files) == {"compress.py", "decompress.py"}:
+        if set(files) != {"compress.py", "decompress.py"}:
+            feedback = missing_feedback(files)
+        else:
             with tempfile.TemporaryDirectory(prefix="codecrl-rl-") as d:
                 for name, body in files.items():
                     (Path(d) / name).write_text(body, encoding="utf-8")
-                g = await asyncio.to_thread(grade, self.spec, Path(d))
-            reward, ok = g.reward, int(g.reward > 0)
-        return StepResult(reward=reward, episode_done=True, next_observation=_EMPTY,
-                          next_stop_condition=[tok.eos_token_id],
-                          metrics={"valid": ok, "beats_lzma": int(reward > 0.46),
-                                   "has_files": int(set(files) == {"compress.py", "decompress.py"}),
-                                   "n_tokens": len(action)})
+                r = await asyncio.to_thread(grade_file, Path(d), self.vis, 30)
+            feedback = visible_feedback(r)
+            if r.ok and (self.best is None or r.reward > self.best[0]):
+                self.best = (r.reward, files)
+        self.turn += 1
+        stop = [tok.eos_token_id]
+        if self.turn >= self.max_turns:
+            reward, vis = 0.0, 0.0
+            if self.best is not None:
+                vis = self.best[0]
+                with tempfile.TemporaryDirectory(prefix="codecrl-rl-") as d:
+                    for name, body in self.best[1].items():
+                        (Path(d) / name).write_text(body, encoding="utf-8")
+                    reward = (await asyncio.to_thread(grade, self.spec, Path(d))).reward
+            return StepResult(reward=reward, episode_done=True, next_observation=_EMPTY, next_stop_condition=stop,
+                              metrics={"valid": int(reward > 0), "beats_lzma": int(reward > 0.46),
+                                       "best_visible": vis, "n_tokens": self.n_tok})
+        self.msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": feedback}]
+        return StepResult(reward=0.0, episode_done=False, next_observation=self._obs(), next_stop_condition=stop)
 
 
 @dataclass(frozen=True)

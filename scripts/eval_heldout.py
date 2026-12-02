@@ -21,7 +21,7 @@ MODEL = "Qwen/Qwen3.6-35B-A3B"
 label, n_roll, workers = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 path = sys.argv[4] if len(sys.argv) > 4 else None
 specs = load_manifest(ROOT / "tasks" / "eval.json")
-backend = TinkerBackend(MODEL, max_tokens=2500, model_path=path)
+backend = TinkerBackend(MODEL, max_tokens=int(__import__("os").environ.get("MAXTOK","2500")), model_path=path)
 log = ROOT / "runs" / ("eval_%s.jsonl" % label)
 log.write_text("")
 lock, rows = threading.Lock(), []
@@ -30,7 +30,7 @@ lock, rows = threading.Lock(), []
 def one(job):
     spec, r, tmp = job
     try:
-        roll = run_agent(backend, spec, Path(tmp) / spec.task_id / ("r%d" % r), max_turns=1)
+        roll = run_agent(backend, spec, Path(tmp) / spec.task_id / ("r%d" % r), max_turns=int(__import__("os").environ.get("TURNS","1")))
         g = grade(spec, roll.final_dir)
         row = {"task": spec.task_id, "family": spec.family, "rollout": r, "reward": round(g.reward, 4),
                "tokens_out": roll.tokens_out, "reply": roll.transcript[0],

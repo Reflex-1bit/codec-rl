@@ -41,6 +41,12 @@ open(sys.argv[2], 'wb').write(lzma.compress(d, preset=9 | lzma.PRESET_EXTREME))
 import sys, lzma
 open(sys.argv[2], 'wb').write(lzma.decompress(open(sys.argv[1], 'rb').read()))
 ```
+Proven small wins to try (apply ONE, keep it simple):
+- CSV/table/log lines: split each line into fields, then store each COLUMN contiguously (transpose) before lzma.
+- Numbers that change slowly: store the difference from the previous value instead of the value.
+- DNA/FASTQ: keep header lines, sequence lines and quality lines as three separate streams before lzma.
+- Binary records: split bytes by position (byte 0 of every record together, byte 1 together, ...) before lzma.
+- Always compare against the plain lzma starter on the sample: if your transform is not smaller, send the starter again.
 A broken round trip scores 0, so a safe small improvement beats a risky rewrite.
 Do NOT explain or analyse, and write NO comments and no planning inside the code: thinking in comments uses up the reply budget and the reply gets cut off (about 3000 tokens), which scores 0. Each file must be under 40 lines. Your whole reply must be only the two fenced code blocks.
 Reply with exactly two fenced code blocks. The first line inside each block must be a comment naming the file:
@@ -78,6 +84,14 @@ def missing_feedback(files: dict[str, str]) -> str:
             "'# FILE: compress.py', the second with '# FILE: decompress.py'. Your last reply was probably cut off by "
             "the length limit: write NO comments, under 40 lines per file, or just resend the starting point."
             % " and ".join(need))
+
+
+def visible_feedback(r) -> str:
+    if r.ok:
+        return ("Test on the sample: round trip OK. compressed=%d decoder=%d total=%d raw=%d "
+                "best-stdlib=%d. Sample score=%.3f. Improve it or reply with the same files."
+                % (r.blob, r.decoder, r.blob + r.decoder, r.raw, r.ref, r.reward))
+    return "Test on the sample FAILED: %s. Fix it and resend both files." % (r.error or "unknown error")
 
 
 def describe_sample(data: bytes) -> str:
@@ -127,12 +141,7 @@ def run_agent(backend, spec: TaskSpec, out_dir: Path, max_turns: int = 3, timeou
             score = r.reward
             if best is None or score > best[0]:
                 best = (score, cand)
-            if r.ok:
-                feedback = ("Test on the sample: round trip OK. compressed=%d decoder=%d total=%d raw=%d "
-                            "best-stdlib=%d. Sample score=%.3f. Improve it or reply with the same files."
-                            % (r.blob, r.decoder, r.blob + r.decoder, r.raw, r.ref, r.reward))
-            else:
-                feedback = "Test on the sample FAILED: %s. Fix it and resend both files." % (r.error or "unknown error")
+            feedback = visible_feedback(r)
         msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": feedback}]
         roll.transcript.append(feedback)
     final = out_dir / "final"

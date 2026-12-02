@@ -32,3 +32,9 @@ The "base vs trained" gain is real but not the capability we want to claim; the 
 Environment-design problem: the prompt gives away a solution that already scores ~0.46, and a single-turn episode punishes any failed experiment with 0,
 so GRPO's best move is copy-the-starter. Fix under consideration: multi-turn episodes where the model tests ideas on the visible sample and the final submission is the
 best visible attempt (floor ~0.46, upside for real improvements), and/or reward relative to the starter.
+
+## Pilot 2: 2-turn env + technique hints, trained from the BASE model (20 steps)
+Held-out (14 tasks x 8, 2 turns): base 0.069 [0.025, 0.125] -> 0.222 [0.146, 0.300]; nonzero 17% -> 50%; above 0.46: 5% -> 24%.
+Better than base, but worse than pilot 1 (0.372) and the starter-copy policy (0.462). Cause: starting from a 17%-valid base, 20 steps is not enough
+to learn reliability AND improvement at once; risky transform attempts in turn 1 fail. Training reward was still rising (0.13 -> 0.31).
+Decision: stage the curriculum. Stage 1 = reliability (pilot 1, 82% valid). Stage 2 = warm-start from pilot 1 weights, 2-turn env, all 7 families, hints in prompt.

@@ -154,3 +154,12 @@ Same shape as SFT v1: the model reproduces the long expert programs with bugs (b
 but when it copies correctly it matches the expert exactly: binary-d1 best attempt 1.0000 (expert 1.0), binary-d3 0.718 (expert 0.718); dna 0.539/0.538 (expert 0.566/0.544).
 csv delta expert (0.70-0.75) was NOT reproduced in any attempt (csv max 0.497): it is the longest program (~40 lines), so it is the hardest to memorise from ~16 examples.
 Next: balanced GRPO from sft2 so RL removes the bugs; needs checkpoint cleanup first (Tinker free tier is limited to 20 checkpoints; 20 are stored).
+
+## Stage 8 (balanced GRPO, lr 1e-5, reward 10*(score-ref), 20 steps from SFT v2) - held-out result
+Held-out (14 x 8, 2 turns): mean 0.5065 [0.4813, 0.5469], 95.5% valid. vs base +0.4375 [0.395, 0.472] (14/14 tasks up); vs best-of-3 reference +0.0145 [-0.011, +0.055] (not significant; 12/14 tasks up);
+vs stage 7 -0.0056 [-0.040, +0.038] (no difference); vs expert-v2 ceiling (0.5855) -0.079 [-0.138, -0.027].
+Per task: the delta-coding binary code is now in the policy: binary-d1 mean 0.75 with a best attempt of 1.0000 (= expert; 6/8 valid), binary-d3 0.449 (5/8 valid, best 0.718 = expert).
+11/112 attempts beat the reference by >0.2 (all on binary). But dna fell back to plain (0.494/0.496 vs 0.566/0.544 for stage 7), csv still ~0.496 (the csv delta expert was never reproduced), text/json/fastq at ~reference.
+Reading: SFT v2 + GRPO traded the dna transform for the binary delta transform (the model keeps only a few long programs at once; each GRPO batch contains 1 binary and 1 dna task).
+Net: stage 7 (0.512, significant vs reference) remains the best held-out result; stage 8 shows the higher ceiling (a binary attempt at 1.0) but with 5-6/8 validity.
+Possible next steps: more GRPO steps from stage 8 weighted toward binary/csv/dna (valid rate is the main loss), a mixed SFT set that keeps the v1 dna example, or stop and write up with stage 7 as the headline.

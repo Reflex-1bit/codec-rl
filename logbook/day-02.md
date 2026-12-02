@@ -101,3 +101,13 @@ saving ~100 bytes of decoder (the grader charges decoder size). It is a legitima
 even though handwritten transforms get 5-26% smaller than lzma. Stored in the report as the "decoder-size minimisation" finding.
 Why RL did not find transforms: a correct transform takes ~20-40 lines the model almost never writes bug-free in one shot, so within a group of 8 no sample has a positive advantage to reinforce.
 Next idea: expert warm start (SFT on a few validated hand-written transform solutions per family), then GRPO to refine. Needs ~$ for SFT + another RL run.
+
+## Expert warm start (SFT) - what the hand-written experts achieve and what the model learned
+`codecrl/experts.py`: short validated solutions per family. Hidden-file scores vs the best-of-3 reference over all 42 tasks (`scripts/check_experts.py`):
+binary +0.135 (byte-position split by record size, tries 11 sizes), dna +0.073 (drop line wrapping), csv +0.024 (column transpose), logs +0.004, json +0.003, text +0.003, fastq +0.002. Overall +0.035.
+On the 14 held-out eval tasks the experts average 0.5102 vs reference 0.4920 (+0.018): the ceiling for pure distillation of this library.
+SFT data (`scripts/build_sft_data.py`): 88 (prompt, expert reply) pairs kept after validation: 28 train tasks + extra synthetic tasks with new dialect seeds; eval tasks never used.
+SFT (`scripts/sft.py`): 3 epochs, lr 1e-4 linearly decayed, batch 8, from stage-3 weights; train NLL 0.002.
+Held-out result of SFT model (14 tasks x 8): mean 0.4302 [0.3715, 0.4798], 86% valid, vs reference 0.4920: -0.062 [-0.119, -0.013]. Worse than the reference overall:
+it reproduces the expert code with small bugs (json 3/8 valid, fastq-d3 5/8), but where it copies cleanly it matches the experts (binary-d3 0.574 vs expert 0.585; dna-d3 0.532; csv-d3 0.504).
+Plan: GRPO from the SFT weights (reward 20*(score-ref), clip [-2,3]) to remove the bugs. Evaluate vs reference and expert ceiling.

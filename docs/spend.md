@@ -11,3 +11,5 @@ Budget: $500 (idler pilot credit; mechanism to be confirmed). Tinker balance loa
 | 2026-12-02 | Held-out evals (base + pilot1, 112 rollouts each) | Tinker | ~0.6 | token estimate |
 
 Estimated total used: ~$5.8. Verify against the Tinker billing page and replace estimates with actuals.
+
+2026-12-02: the $27 balance was exhausted (Tinker 402) during stage 3, step 17. Token-based estimates above undercount; treat ~$27 as the true spend to date.

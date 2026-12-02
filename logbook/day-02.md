@@ -50,3 +50,11 @@ The model is not finding it because the reward gap is tiny (0.02-0.1) next to th
 
 Fix: stage 3 reward = clip(10 * (score - starter_score_of_that_task), -2, 3). Copying the starter = 0, real improvements get a strong positive signal.
 Note: Tinker billing API (get_billing_usage) returns token counts only and looked incomplete; rely on the billing page for real spend.
+
+## Stage 3 (amplified reward, 10 x (score - starter), warm start from stage 2) - stopped at step 17 by Tinker 402 (balance exhausted)
+Training-task metrics before the crash (mean reward / raw score / fraction beating own starter by >0.01):
+steps 0-3: 0.01-0.05 / 0.42-0.46 / 0-4%; steps 6-9: 0.26-0.63 / 0.47-0.50 / 39-83%; steps 12-16: 0.07-0.54 / 0.49-0.50 / 33-75%.
+The amplified reward works: the policy went from copying the starter to beating its own starter on most train tasks (raw 0.44 -> ~0.495).
+NOT yet shown on held-out tasks. No checkpoint was saved (save_every was 0), so the run must be repeated. Fixed: save_every=5.
+Spend lesson: my token-based estimates (~$17) undercounted; the whole $27 is gone. Real cost per 20-step 2-turn run is likely $5-8.
+Blocked on a Tinker top-up.

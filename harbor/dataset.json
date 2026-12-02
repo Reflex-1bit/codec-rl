@@ -1,0 +1,254 @@
+[
+ {
+  "task_id": "train-text-d0-1000001",
+  "split": "train",
+  "family": "text",
+  "difficulty": 0
+ },
+ {
+  "task_id": "train-text-d1-1000002",
+  "split": "train",
+  "family": "text",
+  "difficulty": 1
+ },
+ {
+  "task_id": "train-text-d2-1000003",
+  "split": "train",
+  "family": "text",
+  "difficulty": 2
+ },
+ {
+  "task_id": "train-text-d3-1000004",
+  "split": "train",
+  "family": "text",
+  "difficulty": 3
+ },
+ {
+  "task_id": "train-logs-d0-1000005",
+  "split": "train",
+  "family": "logs",
+  "difficulty": 0
+ },
+ {
+  "task_id": "train-logs-d1-1000006",
+  "split": "train",
+  "family": "logs",
+  "difficulty": 1
+ },
+ {
+  "task_id": "train-logs-d2-1000007",
+  "split": "train",
+  "family": "logs",
+  "difficulty": 2
+ },
+ {
+  "task_id": "train-logs-d3-1000008",
+  "split": "train",
+  "family": "logs",
+  "difficulty": 3
+ },
+ {
+  "task_id": "train-json-d0-1000009",
+  "split": "train",
+  "family": "json",
+  "difficulty": 0
+ },
+ {
+  "task_id": "train-json-d1-1000010",
+  "split": "train",
+  "family": "json",
+  "difficulty": 1
+ },
+ {
+  "task_id": "train-json-d2-1000011",
+  "split": "train",
+  "family": "json",
+  "difficulty": 2
+ },
+ {
+  "task_id": "train-json-d3-1000012",
+  "split": "train",
+  "family": "json",
+  "difficulty": 3
+ },
+ {
+  "task_id": "train-csv-d0-1000013",
+  "split": "train",
+  "family": "csv",
+  "difficulty": 0
+ },
+ {
+  "task_id": "train-csv-d1-1000014",
+  "split": "train",
+  "family": "csv",
+  "difficulty": 1
+ },
+ {
+  "task_id": "train-csv-d2-1000015",
+  "split": "train",
+  "family": "csv",
+  "difficulty": 2
+ },
+ {
+  "task_id": "train-csv-d3-1000016",
+  "split": "train",
+  "family": "csv",
+  "difficulty": 3
+ },
+ {
+  "task_id": "train-dna-d0-1000017",
+  "split": "train",
+  "family": "dna",
+  "difficulty": 0
+ },
+ {
+  "task_id": "train-dna-d1-1000018",
+  "split": "train",
+  "family": "dna",
+  "difficulty": 1
+ },
+ {
+  "task_id": "train-dna-d2-1000019",
+  "split": "train",
+  "family": "dna",
+  "difficulty": 2
+ },
+ {
+  "task_id": "train-dna-d3-1000020",
+  "split": "train",
+  "family": "dna",
+  "difficulty": 3
+ },
+ {
+  "task_id": "train-fastq-d0-1000021",
+  "split": "train",
+  "family": "fastq",
+  "difficulty": 0
+ },
+ {
+  "task_id": "train-fastq-d1-1000022",
+  "split": "train",
+  "family": "fastq",
+  "difficulty": 1
+ },
+ {
+  "task_id": "train-fastq-d2-1000023",
+  "split": "train",
+  "family": "fastq",
+  "difficulty": 2
+ },
+ {
+  "task_id": "train-fastq-d3-1000024",
+  "split": "train",
+  "family": "fastq",
+  "difficulty": 3
+ },
+ {
+  "task_id": "train-binary-d0-1000025",
+  "split": "train",
+  "family": "binary",
+  "difficulty": 0
+ },
+ {
+  "task_id": "train-binary-d1-1000026",
+  "split": "train",
+  "family": "binary",
+  "difficulty": 1
+ },
+ {
+  "task_id": "train-binary-d2-1000027",
+  "split": "train",
+  "family": "binary",
+  "difficulty": 2
+ },
+ {
+  "task_id": "train-binary-d3-1000028",
+  "split": "train",
+  "family": "binary",
+  "difficulty": 3
+ },
+ {
+  "task_id": "eval-text-d1-500001",
+  "split": "eval",
+  "family": "text",
+  "difficulty": 1
+ },
+ {
+  "task_id": "eval-text-d3-500002",
+  "split": "eval",
+  "family": "text",
+  "difficulty": 3
+ },
+ {
+  "task_id": "eval-logs-d1-500003",
+  "split": "eval",
+  "family": "logs",
+  "difficulty": 1
+ },
+ {
+  "task_id": "eval-logs-d3-500004",
+  "split": "eval",
+  "family": "logs",
+  "difficulty": 3
+ },
+ {
+  "task_id": "eval-json-d1-500005",
+  "split": "eval",
+  "family": "json",
+  "difficulty": 1
+ },
+ {
+  "task_id": "eval-json-d3-500006",
+  "split": "eval",
+  "family": "json",
+  "difficulty": 3
+ },
+ {
+  "task_id": "eval-csv-d1-500007",
+  "split": "eval",
+  "family": "csv",
+  "difficulty": 1
+ },
+ {
+  "task_id": "eval-csv-d3-500008",
+  "split": "eval",
+  "family": "csv",
+  "difficulty": 3
+ },
+ {
+  "task_id": "eval-dna-d1-500009",
+  "split": "eval",
+  "family": "dna",
+  "difficulty": 1
+ },
+ {
+  "task_id": "eval-dna-d3-500010",
+  "split": "eval",
+  "family": "dna",
+  "difficulty": 3
+ },
+ {
+  "task_id": "eval-fastq-d1-500011",
+  "split": "eval",
+  "family": "fastq",
+  "difficulty": 1
+ },
+ {
+  "task_id": "eval-fastq-d3-500012",
+  "split": "eval",
+  "family": "fastq",
+  "difficulty": 3
+ },
+ {
+  "task_id": "eval-binary-d1-500013",
+  "split": "eval",
+  "family": "binary",
+  "difficulty": 1
+ },
+ {
+  "task_id": "eval-binary-d3-500014",
+  "split": "eval",
+  "family": "binary",
+  "difficulty": 3
+ }
+]

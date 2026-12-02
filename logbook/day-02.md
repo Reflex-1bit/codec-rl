@@ -73,3 +73,10 @@ Per task: gains are on text (+0.12), logs (+0.07), json (+0.01 / +0.06), fastq (
 Interpretation (be honest in the report): stage 3 scores ~0.495-0.50 on EVERY task. The score cap for matching the reference (best of zlib/bz2/lzma) is 0.5.
 The model learned to pick the best stdlib codec per data type (e.g. bz2 for text), which closes the gap to the reference but does not exceed it.
 Beating the reference (>0.5, structure-aware transforms, which hand-written tests show are worth 5-26%) has NOT been achieved yet.
+
+## Harbor environments: 42 tasks exported (28 train, 14 eval)
+`scripts/export_harbor.py` turns every task spec into a Harbor-format directory under `harbor/` (task.toml, instruction.md, environment/Dockerfile + sample,
+tests/ with hidden files and a stdlib-only verifier, solution/solve.sh). `scripts/validate_harbor.py` checks all 42 without Docker:
+reference solution scores 0.478-0.500 (mean ~0.49) and equals the in-repo grader to 1e-5; an empty /app and an identity (no compression) submission both score 0.
+Notable: the reference solution "best of zlib/bz2/lzma" scores ~0.49, essentially the same as the trained stage-3 policy (0.496), which supports the reading that stage 3 learned to pick the best stdlib codec.
+NOT yet tested in a real Docker/Harbor run (no Docker on this machine); the verifier logic is tested locally via grade.py.

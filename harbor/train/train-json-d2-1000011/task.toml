@@ -1,0 +1,19 @@
+version = "1.0"
+
+[metadata]
+author_name = "Aditya Sharma"
+difficulty = "medium"
+category = "compression"
+tags = ["lossless-compression", "json", "train"]
+codecrl_task_id = "train-json-d2-1000011"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+build_timeout_sec = 300.0
+cpus = 1
+memory_mb = 2048

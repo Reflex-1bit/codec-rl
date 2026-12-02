@@ -111,3 +111,11 @@ SFT (`scripts/sft.py`): 3 epochs, lr 1e-4 linearly decayed, batch 8, from stage-
 Held-out result of SFT model (14 tasks x 8): mean 0.4302 [0.3715, 0.4798], 86% valid, vs reference 0.4920: -0.062 [-0.119, -0.013]. Worse than the reference overall:
 it reproduces the expert code with small bugs (json 3/8 valid, fastq-d3 5/8), but where it copies cleanly it matches the experts (binary-d3 0.574 vs expert 0.585; dna-d3 0.532; csv-d3 0.504).
 Plan: GRPO from the SFT weights (reward 20*(score-ref), clip [-2,3]) to remove the bugs. Evaluate vs reference and expert ceiling.
+
+## Stage 5: GRPO (15 steps, reward 20*(score-ref)) from the SFT weights - held-out result
+Held-out (14 tasks x 8, 2 turns): stage 5 = 0.4533 [0.4014, 0.4984], 89% valid. Best-of-3 reference 0.4920; expert ceiling 0.5102; stage 4 (plain lzma) 0.4963.
+Stage 5 vs reference -0.039 [-0.090, +0.005] (not significant either way); vs stage 4 -0.043; vs expert ceiling -0.057 [-0.107, -0.014].
+Per task: where it writes the expert code correctly it beats the reference (binary-d1 0.527 = expert; dna-d1 0.530; 28/112 attempts beat the reference by >0.01, max 0.585 on binary-d3),
+but csv fails (4/8 valid, 0.25 on both csv tasks) and logs-d1 (6/8): the model improvises its own, buggy variant of the csv column-transpose code instead of copying the template, so compress.py crashes or the round trip fails.
+Net: transforms ARE being used and do pay off when correct, but 15 RL steps did not remove the bugs; the held-out mean is still below the reference. Not yet a claimable gain over the reference.
+Options: (a) 20+ more GRPO steps from stage 5 (more steps on csv/logs/dna/binary only), (b) a larger and more diverse SFT set (more csv/logs examples), (c) stop and write up: base 0.069 -> 0.496 (reliability), with the expert-distillation attempt as the negative-result deep dive.

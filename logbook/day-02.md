@@ -136,3 +136,13 @@ Expert ceiling on the 14 held-out eval tasks: 0.5855 (was 0.510) vs reference 0.
 So a held-out mean near 0.6 is the expert-library ceiling, and the model-vs-reference question is now a much bigger effect than +0.004.
 Headroom by family: binary and csv large (smooth numeric signals), dna medium (line-wrapping), text/json/logs/fastq small (categorical or near-random content; the generator limits what any model can gain).
 Next: rebuild SFT data with the v2 experts, SFT from stage 3/7 weights, GRPO with family-balanced batches; then final held-out evaluation.
+
+## Stage 7 (family-balanced GRPO, lr 1e-5, reward 10*(score-ref), 20 steps from stage 6) - HELD-OUT RESULT
+Held-out (14 tasks x 8, 2 turns, 2000 max tokens): mean 0.5120 [0.4979, 0.5294], 100% valid (112/112).
+vs best-of-3 reference (0.4920): +0.0200 [0.0069, 0.0355], 14/14 tasks up; +4.1% relative. 32/112 attempts beat their task's reference by >0.01.
+vs stage 6: +0.084 [0.026, 0.157]; vs stage 4: +0.016 [0.003, 0.032]. vs expert-v2 ceiling (0.5855): -0.073 [-0.154, -0.010].
+Per task: dna-d1/d3 0.5656/0.5437 = exactly the v1 expert (line-unwrap transform), binary 0.527/0.585 (byte-position split by record size), text/json/logs/fastq +0.003-0.007 (shorter decoder),
+csv 0.497/0.497 (still plain; the v2 delta expert, worth ~0.70-0.75, is not in the SFT data this model saw).
+First statistically significant gain over the best standard codec. It is distillation of my expert library followed by RL; the transform code comes from SFT, RL removed the bugs (family balance + lower LR fixed the text/json collapse of stage 6).
+Training dynamics: raw score dipped in steps 7-8 (0.46) and spiked on csv/binary tasks (0.86 at step 12); valid output stayed >=0.88.
+Next: SFT v2 with the delta-coding csv and binary experts (dataset rebuilt, 105 examples, csv +0.23 / binary +0.42 mean gain vs reference), then balanced GRPO. Ceiling 0.5855.

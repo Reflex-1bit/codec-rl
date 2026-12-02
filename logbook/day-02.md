@@ -92,3 +92,12 @@ Tinker closed the training client: "Free checkpoint storage limit reached" (20 c
 A checkpoint at step 10 was saved (resume point). Steps 0-9 on train tasks: raw score 0.485 -> 0.496, gain vs the best-of-three reference only +0.003 to +0.004 on average,
 0-17% of groups beating the reference. So far no sign that the model finds structure-aware transforms; 10 steps may simply be too few given how rare successful transforms are.
 Lesson: save fewer checkpoints (save_every=10) and delete throwaway ones; each full save is 9 GB.
+
+## Stage 4 result (25 steps total: 10 + resumed 15; warm start from stage 3; reward = 20*(score - best-of-3 reference))
+Held-out (14 tasks x 8, 2 turns): stage 4 = 0.4963 [0.4948, 0.4976]; best-of-3 reference = 0.4920; stage 3 = 0.4962. Stage 4 vs reference: +0.0042 [0.0033, 0.0053], 14/14 tasks up (but 0/112 attempts beat the reference by more than 0.01).
+Stage 4 vs stage 3: +0.0000 [-0.0001, 0.0002] (no difference).
+What it learned (read the replies): the shortest valid program, e.g. compress = lzma.compress(d), decompress = lzma.decompress(b). That drops the codec-tag byte and the zlib/bz2 branches,
+saving ~100 bytes of decoder (the grader charges decoder size). It is a legitimate but trivial effect (+0.4%); NO structure-aware transform (transpose, delta, stream split) was discovered,
+even though handwritten transforms get 5-26% smaller than lzma. Stored in the report as the "decoder-size minimisation" finding.
+Why RL did not find transforms: a correct transform takes ~20-40 lines the model almost never writes bug-free in one shot, so within a group of 8 no sample has a positive advantage to reinforce.
+Next idea: expert warm start (SFT on a few validated hand-written transform solutions per family), then GRPO to refine. Needs ~$ for SFT + another RL run.

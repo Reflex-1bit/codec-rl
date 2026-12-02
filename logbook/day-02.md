@@ -86,3 +86,9 @@ Pushed 9 commits to GitHub (741b28c..429f5e0). Stage 3 == the best-of-stdlib ref
 Changes: starter in the prompt is now the best-of-zlib/bz2/lzma solution (~0.49, "resending it earns nothing extra"); per-task reward baseline is that same solution
 (mean 0.4916 over 42 tasks); reward = clip(20 * (score - baseline), -2, 3), so only beating the best standard codec on a task is rewarded.
 Warm start: stage 3 final weights, 20 steps, 8 groups x 8, all 7 families, checkpoints every 5 steps.
+
+## Stage 4 interrupted at step 10 by Tinker's free checkpoint storage limit
+Tinker closed the training client: "Free checkpoint storage limit reached" (20 checkpoints, 83 GB of 100 GB; each training-weights checkpoint is 6.7 GB, each sampler checkpoint 2.2 GB).
+A checkpoint at step 10 was saved (resume point). Steps 0-9 on train tasks: raw score 0.485 -> 0.496, gain vs the best-of-three reference only +0.003 to +0.004 on average,
+0-17% of groups beating the reference. So far no sign that the model finds structure-aware transforms; 10 steps may simply be too few given how rare successful transforms are.
+Lesson: save fewer checkpoints (save_every=10) and delete throwaway ones; each full save is 9 GB.

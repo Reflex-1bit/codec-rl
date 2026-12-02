@@ -1,0 +1,5 @@
+harbor/**/*.sh text eol=lf
+harbor/**/Dockerfile text eol=lf
+harbor/**/*.py text eol=lf
+harbor/**/*.toml text eol=lf
+harbor/**/*.bin binary

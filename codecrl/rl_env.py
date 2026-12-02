@@ -30,8 +30,9 @@ class CompressionEnv(Env):
     The final reward is the hidden-file grade of the best-visible submission (floor = whatever
     the model first submitted correctly, so a failed experiment no longer costs everything)."""
 
-    def __init__(self, spec: TaskSpec, model_name: str, max_turns: int = 2):
+    def __init__(self, spec: TaskSpec, model_name: str, max_turns: int = 2, starter: float = 0.0, scale: float = 0.0):
         self.spec, self.model_name, self.max_turns = spec, model_name, max_turns
+        self.starter, self.scale = starter, scale  # scale>0: reward = scale*(score - starter), clipped
         self.vis = visible_bytes(spec)
         self.msgs = [{"role": "system", "content": SYSTEM},
                      {"role": "user", "content": describe_sample(self.vis)}]
@@ -74,8 +75,12 @@ class CompressionEnv(Env):
                     for name, body in self.best[1].items():
                         (Path(d) / name).write_text(body, encoding="utf-8")
                     reward = (await asyncio.to_thread(grade, self.spec, Path(d))).reward
+            raw = reward
+            if self.scale > 0:
+                reward = max(-2.0, min(3.0, self.scale * (raw - self.starter)))
             return StepResult(reward=reward, episode_done=True, next_observation=_EMPTY, next_stop_condition=stop,
-                              metrics={"valid": int(reward > 0), "beats_lzma": int(reward > 0.46),
+                              metrics={"valid": int(raw > 0), "beats_lzma": int(raw > 0.46), "raw_score": raw,
+                                       "gain_vs_starter": raw - self.starter, "beats_starter": int(raw > self.starter + 0.01),
                                        "best_visible": vis, "n_tokens": self.n_tok})
         self.msgs += [{"role": "assistant", "content": text}, {"role": "user", "content": feedback}]
         return StepResult(reward=0.0, episode_done=False, next_observation=self._obs(), next_stop_condition=stop)
@@ -86,9 +91,11 @@ class CompressionGroupBuilder(EnvGroupBuilder):
     spec: TaskSpec
     model_name: str
     group_size: int
+    starter: float = 0.0
+    scale: float = 0.0
 
     async def make_envs(self) -> Sequence[Env]:
-        return [CompressionEnv(self.spec, self.model_name) for _ in range(self.group_size)]
+        return [CompressionEnv(self.spec, self.model_name, 2, self.starter, self.scale) for _ in range(self.group_size)]
 
     def logging_tags(self) -> list[str]:
         return [self.spec.family]
@@ -113,12 +120,34 @@ class CompressionDatasetBuilder(RLDatasetBuilder):
     group_size: int = 8
     groups_per_batch: int = 8
     families: str = "text,binary,dna,fastq"  # comma list, or "all"
+    scale: float = 0.0  # >0: reward = scale * (score - starter_score), clipped to [-2, 3]
 
     async def __call__(self):
         load_env()
         fams = None if self.families == "all" else set(self.families.split(","))
         train = [s for s in load_manifest(ROOT / "tasks" / "train.json") if fams is None or s.family in fams]
         evals = [s for s in load_manifest(ROOT / "tasks" / "eval.json") if fams is None or s.family in fams]
-        mk = lambda ss, g: [CompressionGroupBuilder(s, self.model_name, g) for s in ss]
+        st = starter_scores(train + evals) if self.scale > 0 else {}
+        mk = lambda ss, g: [CompressionGroupBuilder(s, self.model_name, g, st.get(s.task_id, 0.0), self.scale) for s in ss]
         return (CompressionDataset(mk(train, self.group_size), self.groups_per_batch),
                 CompressionDataset(mk(evals, self.group_size), max(1, len(evals))))
+
+
+_S_C = """import sys, lzma
+d = open(sys.argv[1], 'rb').read()
+open(sys.argv[2], 'wb').write(lzma.compress(d, preset=9 | lzma.PRESET_EXTREME))
+"""
+_S_D = """import sys, lzma
+open(sys.argv[2], 'wb').write(lzma.decompress(open(sys.argv[1], 'rb').read()))
+"""
+
+
+def starter_scores(specs) -> dict:
+    """Hidden-file score of the lzma starter on each task: the per-task baseline the reward is measured against."""
+    out = {}
+    with tempfile.TemporaryDirectory(prefix="codecrl-starter-") as d:
+        (Path(d) / "compress.py").write_text(_S_C)
+        (Path(d) / "decompress.py").write_text(_S_D)
+        for s in specs:
+            out[s.task_id] = grade(s, Path(d)).reward
+    return out

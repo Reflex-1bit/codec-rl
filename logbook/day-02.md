@@ -38,3 +38,15 @@ Held-out (14 tasks x 8, 2 turns): base 0.069 [0.025, 0.125] -> 0.222 [0.146, 0.3
 Better than base, but worse than pilot 1 (0.372) and the starter-copy policy (0.462). Cause: starting from a 17%-valid base, 20 steps is not enough
 to learn reliability AND improvement at once; risky transform attempts in turn 1 fail. Training reward was still rising (0.13 -> 0.31).
 Decision: stage the curriculum. Stage 1 = reliability (pilot 1, 82% valid). Stage 2 = warm-start from pilot 1 weights, 2-turn env, all 7 families, hints in prompt.
+
+## Stage 2: warm start from pilot 1, 2-turn env, hints, all 7 families (25 steps)
+Training reward plateaued at ~0.45 with 100% valid. Held-out (14 tasks x 8, 2 turns): 0.4596 [0.4315, 0.4841], nonzero 99%, above 0.46: 64%.
+Base (same protocol): 0.069. Starter-copy policy: 0.4621. Mean difference vs starter -0.0025; only 1/112 replies beat its starter (max +0.017).
+=> Reliability is solved (0.07 -> 0.46, CIs far apart) but the policy collapsed onto the starter: no compression gain yet.
+
+Headroom check (no model, handwritten transforms + lzma on the visible samples): csv transpose 4-14% smaller than lzma, fastq 4-6%,
+dna 2-bit pack -4..+12%, logs field transpose 21%, json column split 14-26%. So there IS real room above the starter (a 20% size cut moves the score ~0.50 -> ~0.62).
+The model is not finding it because the reward gap is tiny (0.02-0.1) next to the 0.46 plateau.
+
+Fix: stage 3 reward = clip(10 * (score - starter_score_of_that_task), -2, 3). Copying the starter = 0, real improvements get a strong positive signal.
+Note: Tinker billing API (get_billing_usage) returns token counts only and looked incomplete; rely on the billing page for real spend.

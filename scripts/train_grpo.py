@@ -15,10 +15,11 @@ MODEL = "Qwen/Qwen3.6-35B-A3B"
 name, steps, gpb, gs = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 fams = sys.argv[5] if len(sys.argv) > 5 else "text,binary,dna,fastq"
 ckpt = sys.argv[6] if len(sys.argv) > 6 else None
+scale = float(sys.argv[7]) if len(sys.argv) > 7 else 0.0
 load_env()
 cfg = chz.Blueprint(train.Config).apply({
     "model_name": MODEL, "recipe_name": "codecrl", "log_path": str(ROOT / "runs" / name),
-    "dataset_builder": CompressionDatasetBuilder(model_name=MODEL, group_size=gs, groups_per_batch=gpb, families=fams),
+    "dataset_builder": CompressionDatasetBuilder(model_name=MODEL, group_size=gs, groups_per_batch=gpb, families=fams, scale=scale),
     "learning_rate": 2e-5, "max_tokens": 2000, "eval_every": 0, "save_every": 0,
     "remove_constant_reward_groups": True, "renderer_name": "qwen3_5_disable_thinking",
 }).make()

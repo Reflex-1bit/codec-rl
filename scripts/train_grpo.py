@@ -20,7 +20,7 @@ load_env()
 cfg = chz.Blueprint(train.Config).apply({
     "model_name": MODEL, "recipe_name": "codecrl", "log_path": str(ROOT / "runs" / name),
     "dataset_builder": CompressionDatasetBuilder(model_name=MODEL, group_size=gs, groups_per_batch=gpb, families=fams, scale=scale),
-    "learning_rate": 2e-5, "max_tokens": 2000, "eval_every": 0, "save_every": 10,
+    "learning_rate": float(__import__("os").environ.get("LR", "2e-5")), "max_tokens": 2000, "eval_every": 0, "save_every": 10,
     "remove_constant_reward_groups": True, "renderer_name": "qwen3_5_disable_thinking",
 }).make()
 cfg = chz.replace(cfg, max_steps=steps, num_epochs=20, load_checkpoint_path=ckpt)

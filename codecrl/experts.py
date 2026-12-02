@@ -88,12 +88,13 @@ def _fill(t: str, sep: str = "") -> str:
 
 
 def expert(family: str) -> tuple[str, str]:
+    from . import experts_v2 as v2
     if family == "csv":
-        return _fill(COLS_C, "b','"), _fill(COLS_D, "b','")
+        return v2.fill(v2.CSV_C), v2.fill(v2.CSV_D)  # delta + zigzag + varint per column (v1 column-transpose kept above)
     if family == "logs":
         return _fill(COLS_C, "b' '"), _fill(COLS_D, "b' '")
     if family == "dna":
         return _fill(DNA_C), _fill(DNA_D)
     if family == "binary":
-        return _fill(BIN_C), _fill(BIN_D)
+        return v2.fill(v2.BIN_C), v2.fill(v2.BIN_D)  # 2nd-order delta per int field (v1 byte-position split kept above)
     return _fill(PLAIN_C), _fill(PLAIN_D)  # text, json, fastq: best of lzma/bz2 with the smallest decoder

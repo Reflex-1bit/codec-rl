@@ -127,3 +127,12 @@ Training reward dipped hard in steps 2-11 (raw 0.18-0.39, valid 34-78%) before r
 column/packing transforms to families they do not suit (negative transfer), and the clipped -2 penalties made updates large.
 Fix prepared (not yet run): family-balanced batches (every batch has one task from each family) in CompressionDataset; consider lr 1e-5 and scale 10.
 Checkpoint storage is again near the free limit (10 checkpoint pairs); needs cleanup before another run.
+
+## Correction: the real headroom is much larger than my first expert library suggested (build: experts v2)
+Earlier I wrote that the expert ceiling was ~0.51 and that 0.6 was unrealistic. That was wrong: it rested on weak hand-written experts (transpose / byte-position split only).
+Measured offline, delta coding + zigzag + varint + lzma on the numeric families is far stronger (`codecrl/experts_v2.py`, verified per column with raw-text fallback, fuzz-tested):
+csv: 0.716 mean vs reference 0.4945 (6 tasks, every task 0.69-0.75), binary (second-order delta on int16 fields + 32-bit counter, record size chosen by trial): 0.898 mean vs 0.4978 (three tasks hit the 1.0 cap).
+Expert ceiling on the 14 held-out eval tasks: 0.5855 (was 0.510) vs reference 0.4920, i.e. +0.094 absolute (+19% relative), driven by csv and binary (dna +0.07, others ~+0.003).
+So a held-out mean near 0.6 is the expert-library ceiling, and the model-vs-reference question is now a much bigger effect than +0.004.
+Headroom by family: binary and csv large (smooth numeric signals), dna medium (line-wrapping), text/json/logs/fastq small (categorical or near-random content; the generator limits what any model can gain).
+Next: rebuild SFT data with the v2 experts, SFT from stage 3/7 weights, GRPO with family-balanced batches; then final held-out evaluation.

@@ -133,12 +133,15 @@ class CompressionDatasetBuilder(RLDatasetBuilder):
                 CompressionDataset(mk(evals, self.group_size), max(1, len(evals))))
 
 
-_S_C = """import sys, lzma
+_S_C = """import sys, zlib, bz2, lzma
 d = open(sys.argv[1], 'rb').read()
-open(sys.argv[2], 'wb').write(lzma.compress(d, preset=9 | lzma.PRESET_EXTREME))
+c = [b'z' + zlib.compress(d, 9), b'b' + bz2.compress(d, 9), b'l' + lzma.compress(d, preset=9 | lzma.PRESET_EXTREME)]
+open(sys.argv[2], 'wb').write(min(c, key=len))
 """
-_S_D = """import sys, lzma
-open(sys.argv[2], 'wb').write(lzma.decompress(open(sys.argv[1], 'rb').read()))
+_S_D = """import sys, zlib, bz2, lzma
+b = open(sys.argv[1], 'rb').read()
+f = {b'z'[0]: zlib.decompress, b'b'[0]: bz2.decompress, b'l'[0]: lzma.decompress}[b[0]]
+open(sys.argv[2], 'wb').write(f(b[1:]))
 """
 
 

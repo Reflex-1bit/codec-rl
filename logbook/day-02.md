@@ -80,3 +80,9 @@ tests/ with hidden files and a stdlib-only verifier, solution/solve.sh). `script
 reference solution scores 0.478-0.500 (mean ~0.49) and equals the in-repo grader to 1e-5; an empty /app and an identity (no compression) submission both score 0.
 Notable: the reference solution "best of zlib/bz2/lzma" scores ~0.49, essentially the same as the trained stage-3 policy (0.496), which supports the reading that stage 3 learned to pick the best stdlib codec.
 NOT yet tested in a real Docker/Harbor run (no Docker on this machine); the verifier logic is tested locally via grade.py.
+
+## Stage 4 plan: push above the reference (0.49)
+Pushed 9 commits to GitHub (741b28c..429f5e0). Stage 3 == the best-of-stdlib reference (0.496 vs 0.49), so more of the same cannot show compression skill.
+Changes: starter in the prompt is now the best-of-zlib/bz2/lzma solution (~0.49, "resending it earns nothing extra"); per-task reward baseline is that same solution
+(mean 0.4916 over 42 tasks); reward = clip(20 * (score - baseline), -2, 3), so only beating the best standard codec on a task is rewarded.
+Warm start: stage 3 final weights, 20 steps, 8 groups x 8, all 7 families, checkpoints every 5 steps.

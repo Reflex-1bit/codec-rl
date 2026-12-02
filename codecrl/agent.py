@@ -29,24 +29,27 @@ Task: write TWO files, compress.py and decompress.py, for data of the same kind 
 - Ideas: exploit the structure you see (fields, repeats, numeric deltas, small alphabets), then pass the
   result through lzma/zlib. Beating lzma needs structure-aware modelling, not just calling lzma.
 
-A WORKING starting point (scores about 0.45) is below. Improve on it: keep it correct, change it step by step, e.g. transform the data into a more compressible form (split fields, delta-encode numbers, pack symbols) before lzma, and undo the transform in decompress.py.
+A WORKING starting point is below. It already picks the smallest of zlib/bz2/lzma, so it scores about 0.49: just resending it earns nothing extra. To score higher you must make the DATA more compressible (split fields, transpose columns, delta-encode numbers, pack symbols) before compressing, and undo the transform in decompress.py.
 ```python
 # FILE: compress.py
-import sys, lzma
+import sys, zlib, bz2, lzma
 d = open(sys.argv[1], 'rb').read()
-open(sys.argv[2], 'wb').write(lzma.compress(d, preset=9 | lzma.PRESET_EXTREME))
+c = [b'z' + zlib.compress(d, 9), b'b' + bz2.compress(d, 9), b'l' + lzma.compress(d, preset=9 | lzma.PRESET_EXTREME)]
+open(sys.argv[2], 'wb').write(min(c, key=len))
 ```
 ```python
 # FILE: decompress.py
-import sys, lzma
-open(sys.argv[2], 'wb').write(lzma.decompress(open(sys.argv[1], 'rb').read()))
+import sys, zlib, bz2, lzma
+b = open(sys.argv[1], 'rb').read()
+f = {b'z'[0]: zlib.decompress, b'b'[0]: bz2.decompress, b'l'[0]: lzma.decompress}[b[0]]
+open(sys.argv[2], 'wb').write(f(b[1:]))
 ```
 Proven small wins to try (apply ONE, keep it simple):
 - CSV/table/log lines: split each line into fields, then store each COLUMN contiguously (transpose) before lzma.
 - Numbers that change slowly: store the difference from the previous value instead of the value.
 - DNA/FASTQ: keep header lines, sequence lines and quality lines as three separate streams before lzma.
 - Binary records: split bytes by position (byte 0 of every record together, byte 1 together, ...) before lzma.
-- Always compare against the plain lzma starter on the sample: if your transform is not smaller, send the starter again.
+- Always compare against the starter on the sample: if your transform is not smaller, send the starter again.
 A broken round trip scores 0, so a safe small improvement beats a risky rewrite.
 Do NOT explain or analyse, and write NO comments and no planning inside the code: thinking in comments uses up the reply budget and the reply gets cut off (about 3000 tokens), which scores 0. Each file must be under 40 lines. Your whole reply must be only the two fenced code blocks.
 Reply with exactly two fenced code blocks. The first line inside each block must be a comment naming the file:
